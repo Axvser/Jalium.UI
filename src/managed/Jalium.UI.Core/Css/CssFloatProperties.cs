@@ -88,10 +88,18 @@ internal static class CssFloatProperties
         CssContainerProperties.HasSizeContainment(panel) || ActiveSide(panel) != CssFloatSide.None;
 
     internal static int PaintRank(FrameworkElement parent, UIElement child)
+        => PaintRank(parent, child, CssCompositingProperties.EffectiveZIndex(child), CssDisplayLayout.IsFlow(parent));
+
+    /// <summary>
+    /// Rank with the parent's flow state and the child's effective z-index supplied by the caller.
+    /// <see cref="Panel.EnsureZOrderMap"/> scans every child and already has both values; recomputing
+    /// them here repeated the whole <see cref="CssDisplayLayout.IsFlow"/> predicate once per child.
+    /// </summary>
+    internal static int PaintRank(FrameworkElement parent, UIElement child, int effectiveZIndex, bool parentIsFlow)
     {
-        if (CssCompositingProperties.EffectiveZIndex(child) < 0) return -1;
+        if (effectiveZIndex < 0) return -1;
         if (child is FrameworkElement { CssLayout: { Position: not CssPositionMode.Static } }) return 3;
-        if (!CssDisplayLayout.IsFlow(parent)) return 0;
+        if (!parentIsFlow) return 0;
         if (ActiveSide(child) != CssFloatSide.None) return 1;
         if (child is FrameworkElement { CssInlineOuter: true }) return 2;
         return child is FrameworkElement panel && CssDisplayLayout.IsFlow(panel) && CssFlowLayout.ExportedRegions(panel).Length > 0 ? 1 : 0;

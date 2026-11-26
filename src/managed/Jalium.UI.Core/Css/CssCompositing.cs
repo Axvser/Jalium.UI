@@ -96,8 +96,15 @@ internal static class CssCompositingProperties
 
     internal static bool HasExplicitZIndex(UIElement element)
     {
-        if (element.GetValue(ZIndexProperty) is int)
-            return true;
+        // Read the source first: GetValue on an unset int? property resolves the default value,
+        // which calls Nullable.GetUnderlyingType on every read (measured at ~22% of the Jalium
+        // render thread's CPU in a 5000-view workflow scene).
+        var css = element.GetValueSourceInternal(ZIndexProperty);
+        if (css.BaseValueSource is not (BaseValueSource.Default or BaseValueSource.Inherited) || css.IsAnimated)
+        {
+            if (element.GetValue(ZIndexProperty) is int)
+                return true;
+        }
         var z = element.GetValueSourceInternal(Controls.Panel.ZIndexProperty);
         return z.BaseValueSource is not (BaseValueSource.Default or BaseValueSource.Inherited) || z.IsAnimated;
     }

@@ -179,10 +179,11 @@ public abstract class Panel : FrameworkElement
             var previousZIndex = int.MinValue;
             var previousRank = 0;
             var requiresSort = false;
+            var parentIsFlow = Jalium.UI.Styling.CssDisplayLayout.IsFlow(this);
             for (int i = 0; i < count; i++)
             {
                 var zIndex = Jalium.UI.Styling.CssCompositingProperties.EffectiveZIndex(children[i]);
-                var rank = Jalium.UI.Styling.CssFloatProperties.PaintRank(this, children[i]);
+                var rank = Jalium.UI.Styling.CssFloatProperties.PaintRank(this, children[i], zIndex, parentIsFlow);
                 if (zIndex < previousZIndex || zIndex == previousZIndex && rank < previousRank)
                 {
                     requiresSort = true;
@@ -216,7 +217,7 @@ public abstract class Panel : FrameworkElement
             {
                 map[i] = i;
                 zValues[i] = Jalium.UI.Styling.CssCompositingProperties.EffectiveZIndex(children[i]);
-                ranks[i] = Jalium.UI.Styling.CssFloatProperties.PaintRank(this, children[i]);
+                ranks[i] = Jalium.UI.Styling.CssFloatProperties.PaintRank(this, children[i], zValues[i], parentIsFlow);
             }
 
             Array.Sort(map, (a, b) =>
